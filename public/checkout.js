@@ -64,7 +64,7 @@ const renderCheckoutItems = (items) => {
   }
 };
 
- const saveInlineAddress = async () => {
+const saveInlineAddress = async () => {
   const body = {
     fullName: document.getElementById("addr-fullName").value.trim(),
     phone: document.getElementById("addr-phone").value.trim(),
@@ -76,8 +76,20 @@ const renderCheckoutItems = (items) => {
     pincode: document.getElementById("addr-pincode").value.trim(),
   };
 
-  if (!body.fullName || !body.phone || !body.house || !body.area || !body.city || !body.state || !body.pincode) {
-    Swal.fire({ icon: "warning", title: "Missing Fields", text: "Please fill all required fields." });
+  if (
+    !body.fullName ||
+    !body.phone ||
+    !body.house ||
+    !body.area ||
+    !body.city ||
+    !body.state ||
+    !body.pincode
+  ) {
+    Swal.fire({
+      icon: "warning",
+      title: "Missing Fields",
+      text: "Please fill all required fields.",
+    });
     return;
   }
 
@@ -106,7 +118,7 @@ const getAddress = async () => {
   console.log(result);
   const container = document.getElementById("addressContainer");
 
-   if (!result.addresses || result.addresses.length === 0) {
+  if (!result.addresses || result.addresses.length === 0) {
     container.innerHTML = `
       <div style="margin-bottom: 20px; font-size: 0.85rem; color: var(--muted); font-style: italic;">
         No saved addresses. Add one below to continue.
@@ -158,7 +170,9 @@ const getAddress = async () => {
       </div>
     `;
 
-    document.getElementById("save-address-btn").addEventListener("click", saveInlineAddress);
+    document
+      .getElementById("save-address-btn")
+      .addEventListener("click", saveInlineAddress);
     return;
   }
 
@@ -206,185 +220,186 @@ const getAddress = async () => {
 const placeOrderBtn = document.getElementById("place-order-btn");
 console.log(placeOrderBtn);
 
+document
+  .getElementById("place-order-btn")
+  .addEventListener("click", async (e) => {
+    e.preventDefault();
 
-document.getElementById("place-order-btn").addEventListener("click", async (e) => {
-  e.preventDefault();
-
-  const selectedAddress = document.querySelector(
-    'input[name="shippingAddress"]:checked',
-  );
-  if (!selectedAddress) {
-    Swal.fire({
-      icon: "warning",
-      title: "Select Address",
-      text: "Please select a delivery address.",
-    });
-    return;
-  }
-
-  const selectedDelivery = document.querySelector(
-    'input[name="deliveryMethod"]:checked',
-  );
-
-  const selectedPayment = document.querySelector(
-    'input[name="paymentMethod"]:checked',
-  );
-  if (!selectedPayment) {
-    Swal.fire({
-      icon: "warning",
-      title: "Select Payment Method",
-      text: "Please select a payment method.",
-    });
-    return;
-  }
-  const savedCoupon = localStorage.getItem("appliedCoupon");
-  const discountAmount = savedCoupon
-    ? JSON.parse(savedCoupon).discountAmount
-    : 0;
-  const couponCode = savedCoupon ? JSON.parse(savedCoupon).code : null;
-
-  if (selectedPayment.value === "cod") {
-    const response = await fetch("/placeOrder", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        addressId: selectedAddress.value,
-        paymentMethod: "cod",
-        discountAmount,
-        couponCode,
-      }),
-    });
-    const result = await response.json();
-
-    if (result.status) {
-      localStorage.removeItem("appliedCoupon");
-      window.location.href = `/order-confirmation/${result.orderId}`;
-    } else {
-      if (!result.status) {
-        Swal.fire({
-          icon: "error",
-          title: "Order Failed",
-          text: result.message,
-        });
-      }
+    const selectedAddress = document.querySelector(
+      'input[name="shippingAddress"]:checked',
+    );
+    if (!selectedAddress) {
+      Swal.fire({
+        icon: "warning",
+        title: "Select Address",
+        text: "Please select a delivery address.",
+      });
       return;
     }
-  }
-  if (selectedPayment.value === "razorpay") {
-    const savedCoupon = localStorage.getItem("appliedCoupon");
 
+    const selectedDelivery = document.querySelector(
+      'input[name="deliveryMethod"]:checked',
+    );
+
+    const selectedPayment = document.querySelector(
+      'input[name="paymentMethod"]:checked',
+    );
+    if (!selectedPayment) {
+      Swal.fire({
+        icon: "warning",
+        title: "Select Payment Method",
+        text: "Please select a payment method.",
+      });
+      return;
+    }
+    const savedCoupon = localStorage.getItem("appliedCoupon");
     const discountAmount = savedCoupon
       ? JSON.parse(savedCoupon).discountAmount
       : 0;
-
     const couponCode = savedCoupon ? JSON.parse(savedCoupon).code : null;
 
-    const response = await fetch("/placeOrder", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
+    if (selectedPayment.value === "cod") {
+      const response = await fetch("/placeOrder", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          addressId: selectedAddress.value,
+          paymentMethod: "cod",
+          discountAmount,
+          couponCode,
+        }),
+      });
+      const result = await response.json();
 
-      body: JSON.stringify({
-        addressId: selectedAddress.value,
-        paymentMethod: selectedPayment.value,
-      }),
-    });
+      if (result.status) {
+        localStorage.removeItem("appliedCoupon");
+        window.location.href = `/order-confirmation/${result.orderId}`;
+      } else {
+        if (!result.status) {
+          Swal.fire({
+            icon: "error",
+            title: "Order Failed",
+            text: result.message,
+          });
+        }
+        return;
+      }
+    }
+    if (selectedPayment.value === "razorpay") {
+      const savedCoupon = localStorage.getItem("appliedCoupon");
 
-    const result = await response.json();
+      const discountAmount = savedCoupon
+        ? JSON.parse(savedCoupon).discountAmount
+        : 0;
 
-    if (result.status) {
-      const finalDiscount = discountAmount;
-      const finalCoupon = couponCode;
+      const couponCode = savedCoupon ? JSON.parse(savedCoupon).code : null;
 
-      const options = {
-        modal: {
-          ondismiss: function () {
-            Swal.fire({
-              icon: "info",
-              title: "Payment Cancelled",
-              text: result.message,
-            });
-          },
+      const response = await fetch("/placeOrder", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
 
-        key: "rzp_test_SsCPy8lpMDLqe7",
-        amount: result.razorpayOrder.amount,
-        currency: result.razorpayOrder.currency,
-        order_id: result.razorpayOrder.id,
-        name: "Emprtz",
-        description: "Order Payment",
+        body: JSON.stringify({
+          addressId: selectedAddress.value,
+          paymentMethod: selectedPayment.value,
+        }),
+      });
 
-        handler: async function (response) {
-          if (
-            !response.razorpay_payment_id ||
-            !response.razorpay_order_id ||
-            !response.razorpay_signature
-          ) {
-            Swal.fire({
-              icon: "error",
-              title: "Payment Failed",
-            });
+      const result = await response.json();
 
-            return;
-          }
+      if (result.status) {
+        const finalDiscount = discountAmount;
+        const finalCoupon = couponCode;
 
-          try {
-            const verifyRes = await fetch("/checkout/verify-payment", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
+        const options = {
+          modal: {
+            ondismiss: function () {
+              Swal.fire({
+                icon: "info",
+                title: "Payment Cancelled",
+                text: result.message,
+              });
+            },
+          },
 
-              body: JSON.stringify({
-                razorpayOrderId: response.razorpay_order_id,
-                razorpayPaymentId: response.razorpay_payment_id,
-                razorpaySignature: response.razorpay_signature,
-                addressId: selectedAddress.value,
-                discountAmount: finalDiscount,
-                couponCode: finalCoupon,
-              }),
-            });
+          key: result.razorpayKeyId,
+          amount: result.razorpayOrder.amount,
+          currency: result.razorpayOrder.currency,
+          order_id: result.razorpayOrder.id,
+          name: "Emprtz",
+          description: "Order Payment",
 
-            const verifyData = await verifyRes.json();
-            if (verifyData.success) {
-              localStorage.removeItem("appliedCoupon");
-              window.location.href = `/order-confirmation/${verifyData.orderId}`;
-            } else {
-              if (!verifyData.success) {
-                Swal.fire({
-                  icon: "error",
-                  title: "Order Error",
-                  text:
-                    verifyData.message ||
-                    "Order could not be saved. Refund initiated.",
-                });
+          handler: async function (response) {
+            if (
+              !response.razorpay_payment_id ||
+              !response.razorpay_order_id ||
+              !response.razorpay_signature
+            ) {
+              Swal.fire({
+                icon: "error",
+                title: "Payment Failed",
+              });
+
+              return;
+            }
+
+            try {
+              const verifyRes = await fetch("/checkout/verify-payment", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+
+                body: JSON.stringify({
+                  razorpayOrderId: response.razorpay_order_id,
+                  razorpayPaymentId: response.razorpay_payment_id,
+                  razorpaySignature: response.razorpay_signature,
+                  addressId: selectedAddress.value,
+                  discountAmount: finalDiscount,
+                  couponCode: finalCoupon,
+                }),
+              });
+
+              const verifyData = await verifyRes.json();
+              if (verifyData.success) {
+                localStorage.removeItem("appliedCoupon");
+                window.location.href = `/order-confirmation/${verifyData.orderId}`;
+              } else {
+                if (!verifyData.success) {
+                  Swal.fire({
+                    icon: "error",
+                    title: "Order Error",
+                    text:
+                      verifyData.message ||
+                      "Order could not be saved. Refund initiated.",
+                  });
+                }
+
+                placeOrderBtn.disabled = false;
+                placeOrderBtn.textContent = "PLACE ORDER";
               }
+            } catch (err) {
+              console.log(err);
+
+              Swal.fire({
+                icon: "error",
+                title: "Connection Lost",
+                text: "Please contact support.",
+              });
 
               placeOrderBtn.disabled = false;
               placeOrderBtn.textContent = "PLACE ORDER";
             }
-          } catch (err) {
-            console.log(err);
+          },
+        };
 
-            Swal.fire({
-              icon: "error",
-              title: "Connection Lost",
-              text: "Please contact support.",
-            });
+        const rzp = new Razorpay(options);
 
-            placeOrderBtn.disabled = false;
-            placeOrderBtn.textContent = "PLACE ORDER";
-          }
-        },
-      };
-
-      const rzp = new Razorpay(options);
-
-      rzp.open();
+        rzp.open();
+      }
     }
-  }
-});
+  });
 
 function switchTab(tab) {
   document.querySelectorAll(".payment-tab").forEach((btn) => {

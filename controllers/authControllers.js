@@ -16,9 +16,9 @@ const postSignup = async (req, res) => {
   try {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return res.json({success:false,error:errors.array()[0].msg})
+      return res.json({ success: false, error: errors.array()[0].msg });
     }
-    const { firstName,lastName, email, password, confirmPassword } = req.body;
+    const { firstName, lastName, email, password, confirmPassword } = req.body;
     const result = await authServices.signup(
       firstName,
       lastName,
@@ -27,18 +27,17 @@ const postSignup = async (req, res) => {
       confirmPassword,
     );
     if (result.success) {
-      req.session.user={
-        _id:result.user._id,
-        firstName:result.user.firstName,
-        email:result.user.email
-      }
-      res.json({success:true,redirectUrl:"/home"})
-     
+      req.session.user = {
+        _id: result.user._id,
+        firstName: result.user.firstName,
+        email: result.user.email,
+      };
+      res.json({ success: true, redirectUrl: "/home" });
     } else {
-      res.json({success:false,error:result.message})
+      res.json({ success: false, error: result.message });
     }
   } catch (error) {
-    return res.json({success:false,error:error.message});
+    return res.json({ success: false, error: error.message });
   }
 };
 
@@ -58,13 +57,13 @@ const postLogin = async (req, res) => {
     const result = await authServices.login(email, password);
     if (result.success) {
       req.session.user = result.user._id;
-     const redirectUrl = req.query.redirect || '/home';
-     res.json({ success: true, redirectUrl });
+      const redirectUrl = req.query.redirect || "/home";
+      res.json({ success: true, redirectUrl });
     } else {
-   res.json({success:false,error:result.message})
+      res.json({ success: false, error: result.message });
     }
   } catch (error) {
-   return res.json({success:false,error:error.message});
+    return res.json({ success: false, error: error.message });
   }
 };
 
@@ -128,24 +127,23 @@ const addToCart = async (req, res) => {
   }
 };
 
-const clearCart=async(req,res)=>{
+const clearCart = async (req, res) => {
   try {
-     const userId = req.session.user;
+    const userId = req.session.user;
     const { productId } = req.body;
     const result = await authServices.clearCart(userId, productId);
-    res.json(result)
+    res.json(result);
   } catch (error) {
     console.log(error);
     res.json({ status: false, message: "Error in clearing the cart" });
   }
-  
-}
+};
 
 const getcartData = async (req, res) => {
   if (!req.session.user) {
     return res.json({ status: true, data: { items: [] } });
   }
-  
+
   const userId = req.session.user;
   const data = await authServices.cartItems(userId);
   res.json({ status: true, data: data });
@@ -267,25 +265,25 @@ const getprofileData = async (req, res) => {
 const updateProfile = async (req, res) => {
   try {
     const userId = req.session.user;
-    const { firstName,
-    lastName,
-    email,
-    phone,
-    dob,
-    gender}=req.body
-    if(!firstName||!lastName){
-      return res.json({ status: false, message: "Name fields cannot be empty" });
+    const { firstName, lastName, email, phone, dob, gender } = req.body;
+    if (!firstName || !lastName) {
+      return res.json({
+        status: false,
+        message: "Name fields cannot be empty",
+      });
     }
-    if (phone&&!/^\d{10}$/.test(phone)){
-      return res.json({ status: false, message:"Enter a valid 10-digit phone number"})
+    if (phone && !/^\d{10}$/.test(phone)) {
+      return res.json({
+        status: false,
+        message: "Enter a valid 10-digit phone number",
+      });
     }
-        await authServices.updateProfile(userId, req.body);
+    await authServices.updateProfile(userId, req.body);
     return res.json({ status: true });
   } catch (error) {
     console.error("updateProfile error:", error);
     return res.json({ status: false, message: "Failed to update profile" });
   }
-
 };
 
 const addAddress = async (req, res) => {
@@ -293,18 +291,20 @@ const addAddress = async (req, res) => {
     const { fullName, phone, house, area, landmark, city, state, pincode } =
       req.body;
 
-const fields=[fullName, house,area,city,state,pincode]
-  if(fields.some(f=>!f)){
-    
-    return res.json({ status: false, message: "All fields are required" });
-  }
-if(!/^\d{10}$/.test(phone)){
-  return res.json({ status: false, message: "Enter a valid 10-digit phone number"})
-  }
+    const fields = [fullName, house, area, city, state, pincode];
+    if (fields.some((f) => !f)) {
+      return res.json({ status: false, message: "All fields are required" });
+    }
+    if (!/^\d{10}$/.test(phone)) {
+      return res.json({
+        status: false,
+        message: "Enter a valid 10-digit phone number",
+      });
+    }
 
-if(!/^\d{6}$/.test(pincode)){
-  return res.json({ status: false, message: "Enter a valid pincode"})
-  }
+    if (!/^\d{6}$/.test(pincode)) {
+      return res.json({ status: false, message: "Enter a valid pincode" });
+    }
     const userId = req.session.user;
     const addressData = { ...req.body, userId };
     const saveAddress = await authServices.addAddress(addressData);
@@ -363,22 +363,22 @@ const updateAddress = async (req, res) => {
     const { fullName, phone, house, area, landmark, city, state, pincode } =
       req.body;
 
-const fields=[fullName, house,area,city,state,pincode]
-  if(fields.some(f=>!f)){
-    
-    return res.json({ status: false, message: "All fields are required" });
-  }
-if(!/^\d{10}$/.test(phone)){
-  return res.json({ status: false, message: "Enter a valid 10-digit phone number"})
-  
-}
+    const fields = [fullName, house, area, city, state, pincode];
+    if (fields.some((f) => !f)) {
+      return res.json({ status: false, message: "All fields are required" });
+    }
+    if (!/^\d{10}$/.test(phone)) {
+      return res.json({
+        status: false,
+        message: "Enter a valid 10-digit phone number",
+      });
+    }
 
-if(!/^\d{6}$/.test(pincode)){
-  return res.json({ status: false, message: "Enter a valid pincode"})
+    if (!/^\d{6}$/.test(pincode)) {
+      return res.json({ status: false, message: "Enter a valid pincode" });
+    }
 
-}
-
-await authServices.updateUserAddress(Id, userId, {
+    await authServices.updateUserAddress(Id, userId, {
       fullName,
       phone,
       house,
@@ -402,21 +402,21 @@ const changePassword = async (req, res) => {
   try {
     const userId = req.session.user;
     const { currentPassword, newPassword, confirmPassword } = req.body;
-       const fields=[currentPassword, newPassword, confirmPassword]
-  if(fields.some(f=>!f)){
-    return res.json({
+    const fields = [currentPassword, newPassword, confirmPassword];
+    if (fields.some((f) => !f)) {
+      return res.json({
         status: false,
-        message:("All fields are required")
-    })
-  }
+        message: "All fields are required",
+      });
+    }
     if (newPassword !== confirmPassword) {
       return res.json({
         status: false,
         message: "passwords do not match",
       });
     }
-if(newPassword.length < 8){
-   return res.json({
+    if (newPassword.length < 8) {
+      return res.json({
         status: false,
         message: "passwords should contain min 8 characters",
       });
@@ -477,7 +477,11 @@ const postplaceOrder = async (req, res) => {
       paymentMethod,
       userId,
     });
-    res.json({ status: true, razorpayOrder });
+    res.json({
+      status: true,
+      razorpayOrder,
+      razorpayKeyId: process.env.RAZORPAY_KEY_ID,
+    });
   } catch (error) {
     console.log(error);
     return res.json({ status: false, message: error.message });
@@ -546,7 +550,7 @@ const getOrderConfirmation = async (req, res) => {
 const getSingleOrder = async (req, res) => {
   try {
     const orderId = req.params.id;
-     const order = await authServices.SingleOrder(orderId);
+    const order = await authServices.SingleOrder(orderId);
 
     if (!order) {
       return res.json({
@@ -671,5 +675,5 @@ module.exports = {
   getOrderDetailPage,
   cancelOrder,
   returnOrder,
-  clearCart
+  clearCart,
 };
