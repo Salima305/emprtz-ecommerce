@@ -18,6 +18,10 @@ const router = express.Router();
 
 router.get("/login", adminController.getlogin);
 router.post("/login", adminController.login);
+
+// Every admin route below this line needs an admin login.
+router.use(isAdmin);
+
 router.get("/dashboard", isAdmin, adminController.getDashboard);
 router.get("/users", isAdmin, adminController.getUsers);
 router.put("/users/toggle/:id", isAdmin, adminController.toggleUser);
